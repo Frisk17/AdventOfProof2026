@@ -1,0 +1,10 @@
+name = "AdventOfProof"
+version = "0.1.0"
+defaultTargets = ["adventofproof"]
+
+[[lean_lib]]
+name = "AdventOfProof"
+
+[[lean_exe]]
+name = "adventofproof"
+root = "Main"

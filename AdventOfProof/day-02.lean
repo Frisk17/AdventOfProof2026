@@ -49,7 +49,7 @@ theorem altSum_subs (x : Int) (xs : List Int) :
     rw [List.map_map]
     conv =>
       lhs
-      arg 2; congr; arg 1
+      pattern altSum ∘ _
       rw [Function.comp_def]
       ext xs
       rw [altSum]

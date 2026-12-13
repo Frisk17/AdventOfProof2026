@@ -40,13 +40,12 @@ theorem List.sum_map_sub {xs : List α} {f g : α → Int} :
 -- The sum of alternating sums of x ∷ xs only depends on x
 theorem altSum_subs (x : Int) (xs : List Int) :
     ((subs (x :: xs)).map altSum).sum = x * 2 ^ xs.length := by
-  induction xs generalizing x with
+  cases xs with
   | nil =>
     simp [subs, altSum]
-  | cons y ys hxs =>
+  | cons y ys =>
     rw [subs]
     rw [List.map_append, List.sum_append]
-    rw [hxs y]
     rw [List.map_map]
     conv =>
       lhs
@@ -56,6 +55,5 @@ theorem altSum_subs (x : Int) (xs : List Int) :
       rw [altSum]
     rw [List.sum_map_sub]
     rw [List.map_const', List.sum_replicate_int, List.length_cons]
-    rw [hxs y]
     rw [subs_length]
     grind

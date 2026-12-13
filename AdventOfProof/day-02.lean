@@ -32,13 +32,8 @@ theorem subs_length {α : Type} (xs : List α) :
 
 -- Challenges
 
-theorem List.sum_map_add {xs : List α} {f g : α → Int} :
-    (List.map (fun x => f x + g x) xs).sum = (List.map f xs).sum + (List.map g xs).sum := by
-  induction xs with
-  | nil => simp
-  | cons => grind
-
-theorem List.sum_neg {xs : List Int} : List.sum (List.map (fun x => -x) xs) = -List.sum xs := by
+theorem List.sum_map_sub {xs : List α} {f g : α → Int} :
+    (List.map (fun x => f x - g x) xs).sum = (List.map f xs).sum - (List.map g xs).sum := by
   induction xs
   all_goals grind
 
@@ -50,25 +45,17 @@ theorem altSum_subs (x : Int) (xs : List Int) :
     simp [subs, altSum]
   | cons y ys hxs =>
     rw [subs]
-    rw [List.map_append]
-    rw [List.sum_append]
+    rw [List.map_append, List.sum_append]
     rw [hxs y]
     rw [List.map_map]
-    have h : altSum ∘ (fun xs => x :: xs) = fun xs => x - altSum xs := by
-      grind [altSum]
-    rw [h]
-    have h : (fun xs => x - altSum xs) = fun xs => x + (-altSum xs) := by
-      grind
-    rw [h]
-    rw [List.sum_map_add]
-    simp
-    have h : (fun xs => -altSum xs) = (-·) ∘ (fun xs => altSum xs) := by
-      grind
-    rw [h]
-    rw [←List.map_map]
-    rw [List.sum_neg]
-    rw [hxs _]
-    rw [List.map_const']
-    simp
+    conv =>
+      lhs
+      arg 2; congr; arg 1
+      rw [Function.comp_def]
+      ext xs
+      rw [altSum]
+    rw [List.sum_map_sub]
+    rw [List.map_const', List.sum_replicate_int, List.length_cons]
+    rw [hxs y]
     rw [subs_length]
     grind

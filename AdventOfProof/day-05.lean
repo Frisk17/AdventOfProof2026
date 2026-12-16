@@ -34,25 +34,23 @@ theorem halt_and_loop_false (e : Nat) : Halts e → Loops e → False := by
 
 -- 2. Show that all functions either halt or loop
 theorem halt_or_loop (e : Nat) : Halts e ∨ Loops e := by
-  by_cases h : Halts e
-  · left; exact h
-  · right
-    exact forall_not_of_not_exists h
+  cases h : eval e e with
+  | halt x => left; exists x
+  | loop => right; intro x hx; rw [h] at hx; cases hx
 
 -- 3. Show that there is no `e` that enumerates `Loops`
 theorem turing (e : Nat) : ¬ Enumerates e Loops := by
   intro he
   specialize he e
-  by_cases h : Dom e e
-  · have h' := he.mp h
+  cases halt_or_loop e with
+  | inl h =>
     have ⟨ x, h ⟩ := h
-    specialize h' x
-    apply h' h
-  · have h' : ¬(Defined (eval e e)) := by
-      intro h'
-      apply h (Dom.accept h')
-    rw [not_congr he] at h
-    apply h' (Or.resolve_right (halt_or_loop e) h)
+    have h' : Dom e e := Dom.accept ⟨ x, h ⟩
+    exact he.mp h' x h
+  | inr h =>
+    have h' := he.mpr h
+    have ⟨ x, h' ⟩ := h'
+    apply h x h'
 
 -- ********* CHALLENGE ENDS ********* --
 
